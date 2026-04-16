@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>NULL DIRECTIVE :: ACCESS NODE</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 20% 30%, #0a0f1a, #000000);
+      font-family: 'Courier New', 'Fira Code', monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* scanning line + glitch texture */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 255, 204, 0.02) 0px,
+        rgba(0, 255, 204, 0.02) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+      pointer-events: none;
+      z-index: 1;
+      animation: scanMove 12s linear infinite;
+    }
+
+    @keyframes scanMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 40px; }
+    }
+
+    /* main vault panel */
+    .vault-container {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(5, 8, 12, 0.75);
+      backdrop-filter: blur(3px);
+      border: 1px solid rgba(0, 255, 200, 0.3);
+      box-shadow: 0 0 35px rgba(0, 255, 200, 0.1), inset 0 0 15px rgba(0, 0, 0, 0.6);
+      border-radius: 28px;
+      padding: 1.8rem 1.5rem 2rem 1.5rem;
+      transition: all 0.2s;
+    }
+
+    /* header with logo + null directive vibe */
+    .logo-area {
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px dashed #2c5a55;
+      padding-bottom: 1rem;
+    }
+
+    .main-logo {
+      font-size: 2.5rem;
+      font-weight: bold;
+      letter-spacing: 8px;
+      color: #b3fff0;
+      text-shadow: 0 0 6px #00ccbb, 0 0 12px #00665e;
+      background: linear-gradient(135deg, #d4fff8, #6affdd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-transform: uppercase;
+    }
+
+    .subhead {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: #8daaa5;
+      margin-top: 8px;
+      word-break: keep-all;
+    }
+
+    .subhead span {
+      color: #00ffcc;
+      animation: pulseOp 2s infinite;
+    }
+
+    @keyframes pulseOp {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    /* agent cards grid — 5 columns but responsive */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0 1.5rem;
+    }
+
+    /* each agent terminal card */
+    .agent-card {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      border: 1px solid #2a524c;
+      border-radius: 18px;
+      padding: 1rem 0.8rem 1.2rem;
+      transition: 0.2s ease;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.5);
+    }
+
+    .agent-card:hover {
+      border-color: #0ef5cf;
+      box-shadow: 0 0 12px rgba(0, 255, 200, 0.3);
+      background: rgba(8, 18, 22, 0.85);
+    }
+
+    /* image placeholder: in-game style – each agent gets symbolic portrait */
+    .agent-visual {
+      width: 100%;
+      height: 130px;
+      background: #08161c;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: bold;
+      border: 1px solid #2c796e;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.6), 0 2px 5px rgba(0,255,200,0.2);
+      background-size: cover;
+      background-position: center;
+      transition: all 0.2s;
+    }
+
+    /* distinct thematic backgrounds for each agent (based on original lore) */
+    .vis-orion { background: linear-gradient(145deg, #0f2125, #031013), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="40" r="12" stroke="%2300ccaa" fill="none" stroke-width="1.5"/><path d="M50 52 L50 70 M35 62 L65 62" stroke="%2300ccaa" stroke-width="1.5"/><circle cx="45" cy="37" r="1.5" fill="%2300ccaa"/><circle cx="55" cy="37" r="1.5" fill="%2300ccaa"/></svg>'); background-repeat: no-repeat; background-position: center; background-size: 60px; background-blend-mode: overlay; }
+    .vis-viper { background: linear-gradient(145deg, #1a1f1a, #030705), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,20 65,55 80,55 68,70 74,88 50,75 26,88 32,70 20,55 35,55 50,20" fill="none" stroke="%2366ffcc" stroke-width="1.5"/></svg>'); background-repeat: no-repeat; background-position: center; background-size: 60px; background-blend-mode: soft-light; }
+    .vis-raven { background: linear-gradient(145deg, #15161f, #010007), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M30,45 Q45,25 60,40 Q70,48 75,58 Q68,52 58,55 Q48,58 38,52 Q28,46 30,45Z" stroke="%23b3ffe0" fill="none" stroke-width="1.8"/><circle cx="52" cy="43" r="2" fill="%23aaffdd"/></svg>'); background-repeat: no-repeat; background-position: center; background-size: 65px; background-blend-mode: overlay; }
+    .vis-nyx { background: linear-gradient(145deg, #101217, #000103), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M30,50 L50,25 L70,50 L50,75 Z" stroke="%2344ffdd" fill="none" stroke-width="1.8"/><path d="M40,50 L60,50" stroke="%2344ffdd" stroke-width="1.5"/></svg>'); background-repeat: no-repeat; background-position: center; background-size: 58px; background-blend-mode: overlay; }
+    .vis-lucid { background: linear-gradient(145deg, #0c1b22, #000305), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="35" y="40" width="30" height="30" stroke="%2300ffee" fill="none" stroke-width="1.5"/><line x1="45" y1="55" x2="55" y2="55" stroke="%2300ffee" stroke-width="1.5"/><circle cx="50" cy="33" r="4" stroke="%2300ffee" fill="none"/></svg>'); background-repeat: no-repeat; background-position: center; background-size: 58px; background-blend-mode: overlay; }
+
+    .agent-label {
+      font-size: 1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #ccfff2, #8effe0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .input-field {
+      width: 100%;
+      margin-bottom: 10px;
+      background: #030b0f;
+      border: 1px solid #2f6b62;
+      padding: 8px 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.75rem;
+      text-align: center;
+      color: #bbffef;
+      border-radius: 8px;
+      transition: 0.15s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #00ffcc;
+      box-shadow: 0 0 10px #00ffcc66;
+      background: #051016;
+    }
+
+    .input-field::placeholder {
+      color: #3f786e;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+    }
+
+    /* action zone */
+    .action-zone {
+      text-align: center;
+      margin-top: 1.8rem;
+    }
+
+    .initiate-btn {
+      background: #010a0e;
+      border: 2px solid #1a9f8f;
+      color: #b2ffe8;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      font-size: 1.2rem;
+      letter-spacing: 4px;
+      padding: 12px 36px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 0 6px #00ffcc77;
+      text-transform: uppercase;
+    }
+
+    .initiate-btn:hover {
+      background: #0b2c28;
+      border-color: #4effe0;
+      text-shadow: 0 0 3px cyan;
+      box-shadow: 0 0 18px cyan;
+      transform: scale(0.98);
+    }
+
+    #messageBox {
+      margin-top: 1.5rem;
+      font-size: 1rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-align: center;
+      min-height: 55px;
+      color: #ffa67a;
+    }
+
+    .glitch-text {
+      animation: textGlitch 0.25s infinite;
+      display: inline-block;
+    }
+
+    @keyframes textGlitch {
+      0% { transform: skew(0deg, 0deg); opacity: 0.9; text-shadow: -1px 0 red; }
+      25% { transform: skew(1deg, 0.5deg); text-shadow: 1px 0 cyan; }
+      50% { transform: skew(-0.5deg, 0.2deg); text-shadow: -1px 0 magenta; }
+      75% { transform: skew(0.5deg, -0.2deg); text-shadow: 1px 0 lime; }
+      100% { transform: skew(0deg); opacity: 1; }
+    }
+
+    /* success screen immersive */
+    .granted-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #010a0a, #000000);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      font-family: 'Courier New', monospace;
+      backdrop-filter: blur(12px);
+      animation: fadeGlow 0.8s ease;
+    }
+
+    @keyframes fadeGlow {
+      0% { opacity: 0; backdrop-filter: blur(0px);}
+      100% { opacity: 1; backdrop-filter: blur(12px);}
+    }
+
+    .glow-success {
+      font-size: 3rem;
+      color: #0ef;
+      text-shadow: 0 0 20px #0ef, 0 0 40px #0a8;
+      letter-spacing: 8px;
+      animation: pulseAccess 1.8s infinite;
+    }
+
+    @keyframes pulseAccess {
+      0% { opacity: 0.8; text-shadow: 0 0 5px cyan;}
+      100% { opacity: 1; text-shadow: 0 0 30px #0ef, 0 0 8px white;}
+    }
+
+    .mission-text {
+      margin-top: 1.2rem;
+      font-size: 1.1rem;
+      border-top: 1px solid #2f6b62;
+      padding-top: 1rem;
+      text-align: center;
+      color: #afffec;
+      max-width: 80%;
+    }
+
+    /* responsive adjustments */
+    @media (max-width: 780px) {
+      .vault-container {
+        padding: 1rem;
+      }
+      .agent-visual {
+        height: 100px;
+      }
+      .main-logo {
+        font-size: 1.8rem;
+        letter-spacing: 4px;
+      }
+      .initiate-btn {
+        font-size: 0.9rem;
+        padding: 8px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="vault-container">
+  <div class="logo-area">
+    <div class="main-logo">◈ NULL DIRECTIVE ◈</div>
+    <div class="subhead">// WE OPERATE IN THE SHADOWS // <span>✧ TERMINAL ACCESS v.3.7 ✧</span></div>
+    <div style="margin-top: 12px; font-size: 10px; color:#3c7c71;">〘 REQUIRES FULL SPECTRUM CLEARANCE — ALL 5 AGENTS 〙</div>
+  </div>
+
+  <div class="agents-grid" id="agentsGrid">
+    <!-- ORION card -->
+    <div class="agent-card">
+      <div class="agent-visual vis-orion"></div>
+      <div class="agent-label">✧ ORION ✧</div>
+      <input type="text" class="input-field" id="name_orion" placeholder="AGENT ALIAS" autocomplete="off">
+      <input type="text" class="input-field" id="code_orion" placeholder="CLASSIFIED CODE" autocomplete="off">
+    </div>
+    <!-- VIPER card -->
+    <div class="agent-card">
+      <div class="agent-visual vis-viper"></div>
+      <div class="agent-label">⛧ VIPER ⛧</div>
+      <input type="text" class="input-field" id="name_viper" placeholder="AGENT ALIAS" autocomplete="off">
+      <input type="text" class="input-field" id="code_viper" placeholder="CLASSIFIED CODE" autocomplete="off">
+    </div>
+    <!-- RAVEN card -->
+    <div class="agent-card">
+      <div class="agent-visual vis-raven"></div>
+      <div class="agent-label">◈ RAVEN ◈</div>
+      <input type="text" class="input-field" id="name_raven" placeholder="AGENT ALIAS" autocomplete="off">
+      <input type="text" class="input-field" id="code_raven" placeholder="CLASSIFIED CODE" autocomplete="off">
+    </div>
+    <!-- NYX card -->
+    <div class="agent-card">
+      <div class="agent-visual vis-nyx"></div>
+      <div class="agent-label">🌙 NYX 🌙</div>
+      <input type="text" class="input-field" id="name_nyx" placeholder="AGENT ALIAS" autocomplete="off">
+      <input type="text" class="input-field" id="code_nyx" placeholder="CLASSIFIED CODE" autocomplete="off">
+    </div>
+    <!-- LUCID card -->
+    <div class="agent-card">
+      <div class="agent-visual vis-lucid"></div>
+      <div class="agent-label">⚡ LUCID ⚡</div>
+      <input type="text" class="input-field" id="name_lucid" placeholder="AGENT ALIAS" autocomplete="off">
+      <input type="text" class="input-field" id="code_lucid" placeholder="CLASSIFIED CODE" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="action-zone">
+    <button class="initiate-btn" id="accessBtn">⟡ INITIATE ACCESS ⟡</button>
+    <div id="messageBox"></div>
+    <div style="font-size: 0.7rem; margin-top: 15px; color: #2f6f64;">「 PHYSICAL CARD VERIFICATION REQUIRED 」</div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- THE ONLY ACCESS COMBINATION ----------
+    // based on The Null Directive agents from provided files
+    // official credentials: name (lowercase) + unique operative codes
+    const ACCESS_DATA = {
+      orion: { nameMatch: "orion", codeMatch: "ND001" },
+      viper: { nameMatch: "viper", codeMatch: "ND002" },
+      raven: { nameMatch: "raven", codeMatch: "ND003" },
+      nyx:   { nameMatch: "nyx",   codeMatch: "ND004" },
+      lucid: { nameMatch: "lucid", codeMatch: "ND005" }
+    };
+
+    // get input fields by agent keys
+    const fields = {
+      orion: { name: document.getElementById("name_orion"), code: document.getElementById("code_orion") },
+      viper: { name: document.getElementById("name_viper"), code: document.getElementById("code_viper") },
+      raven: { name: document.getElementById("name_raven"), code: document.getElementById("code_raven") },
+      nyx:   { name: document.getElementById("name_nyx"),   code: document.getElementById("code_nyx") },
+      lucid: { name: document.getElementById("name_lucid"), code: document.getElementById("code_lucid") }
+    };
+
+    const msgBox = document.getElementById("messageBox");
+    const accessBtn = document.getElementById("accessBtn");
+
+    // helper to show scanning + deny/grant
+    function showMessage(text, isError = true) {
+      msgBox.innerHTML = text;
+      if (isError) {
+        msgBox.style.color = "#ff8866";
+        msgBox.style.textShadow = "0 0 2px red";
+      } else {
+        msgBox.style.color = "#aaffdd";
+        msgBox.style.textShadow = "0 0 2px cyan";
+      }
+    }
+
+    // function that renders full grant access screen (game on!)
+    function grantAccess() {
+      // create fullscreen immersive grant screen
+      const grantDiv = document.createElement("div");
+      grantDiv.className = "granted-overlay";
+      grantDiv.innerHTML = `
+        <div style="text-align:center;">
+          <div class="glow-success">◈ ACCESS GRANTED ◈</div>
+          <div style="font-size: 1.8rem; margin: 20px 0; letter-spacing: 6px;">GAME ON</div>
+          <div style="font-size: 1.2rem; border-left: 2px solid #0ef; padding-left: 18px; max-width: 500px; margin: 0 auto;">
+            ✦ WELCOME, OPERATIVES ✦<br>
+            ✦ MISSION PARAMETERS ACTIVE ✦<br>
+            ✦ NULL DIRECTIVE PROTOCOL ENGAGED ✦
+          </div>
+          <div class="mission-text">
+            // ALL FIVE AGENTS VERIFIED //<br>
+            // THE SHADOWS AWAIT YOUR COMMAND //<br>
+            <span style="font-size: 0.8rem;">[ SECURE CHANNEL ESTABLISHED ]</span>
+          </div>
+          <button id="resetTerminalBtn" style="margin-top: 40px; background: #0a2a25; border: 1px solid #0ef; color: #0ef; padding: 8px 28px; font-family: monospace; border-radius: 30px; cursor:pointer;">⟳ RE-ROUTE ACCESS</button>
+        </div>
+      `;
+      document.body.appendChild(grantDiv);
+
+      // add reset button event to remove overlay and reset fields for new session
+      const resetBtn = grantDiv.querySelector("#resetTerminalBtn");
+      resetBtn.addEventListener("click", () => {
+        // reset all fields values
+        for (let key in fields) {
+          if (fields[key].name) fields[key].name.value = "";
+          if (fields[key].code) fields[key].code.value = "";
+        }
+        grantDiv.remove();
+        showMessage("// NODE RESET · INSERT CREDENTIALS //", false);
+      });
+    }
+
+    // core validation logic with scanning simulation
+    function validateAndAccess() {
+      // clear any previous message style
+      showMessage("◈ SCANNING CREDENTIALS ◈ ...", false);
+      msgBox.style.animation = "none";
+      msgBox.offsetHeight; // reflow
+      
+      // disable button during fake 'processing'
+      accessBtn.disabled = true;
+      accessBtn.style.opacity = "0.6";
+      accessBtn.innerText = "⏳ DECRYPTING ...";
+
+      setTimeout(() => {
+        let isValid = true;
+        let errorAgent = "";
+
+        // iterate over each agent and check both fields
+        for (let [agentId, rules] of Object.entries(ACCESS_DATA)) {
+          const inputNameField = fields[agentId]?.name;
+          const inputCodeField = fields[agentId]?.code;
+          
+          if (!inputNameField || !inputCodeField) {
+            isValid = false;
+            errorAgent = agentId.toUpperCase();
+            break;
+          }
+          
+          const enteredName = inputNameField.value.trim().toLowerCase();
+          const enteredCode = inputCodeField.value.trim();
+          
+          const requiredName = rules.nameMatch;
+          const requiredCode = rules.codeMatch;
+          
+          if (enteredName !== requiredName || enteredCode !== requiredCode) {
+            isValid = false;
+            errorAgent = agentId.toUpperCase();
+            break;
+          }
+        }
+        
+        // additional check if any field is empty (but loop already covers mismatches)
+        if (isValid) {
+          // double-check empties just for safety
+          for (let [agentId] of Object.entries(ACCESS_DATA)) {
+            const nameVal = fields[agentId]?.name?.value.trim() || "";
+            const codeVal = fields[agentId]?.code?.value.trim() || "";
+            if (nameVal === "" || codeVal === "") {
+              isValid = false;
+              errorAgent = agentId.toUpperCase();
+              break;
+            }
+          }
+        }
+
+        if (isValid) {
+          // FULL ACCESS GRANTED – immersive game start
+          grantAccess();
+          // restore button state after grant (but UI is replaced partially? The overlay sits on top; reset will restore)
+          accessBtn.disabled = false;
+          accessBtn.style.opacity = "1";
+          accessBtn.innerText = "⟡ INITIATE ACCESS ⟡";
+        } else {
+          // DENIED with glitch effect
+          showMessage(`⛔ ACCESS DENIED [FAIL: ${errorAgent || "CREDENTIAL MISMATCH"}] ⛔`, true);
+          // add glitch class temporary
+          msgBox.classList.add("glitch-text");
+          setTimeout(() => {
+            msgBox.classList.remove("glitch-text");
+          }, 800);
+          accessBtn.disabled = false;
+          accessBtn.style.opacity = "1";
+          accessBtn.innerText = "⟡ INITIATE ACCESS ⟡";
+          // shake effect on denied
+          const container = document.querySelector(".vault-container");
+          if (container) {
+            container.style.transform = "translateX(4px)";
+            setTimeout(() => { if(container) container.style.transform = ""; }, 100);
+            setTimeout(() => { if(container) container.style.transform = "translateX(-3px)"; }, 150);
+            setTimeout(() => { if(container) container.style.transform = ""; }, 250);
+          }
+        }
+      }, 1300); // scanning delay
+    }
+
+    // attach click event with scan animation
+    accessBtn.addEventListener("click", () => {
+      validateAndAccess();
+    });
+
+    // add optional quick enter key listener (pressing enter on any input triggers access)
+    const allInputs = document.querySelectorAll(".input-field");
+    allInputs.forEach(input => {
+      input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          validateAndAccess();
+        }
+      });
+    });
+    
+    // add decorative typewriter effect on load (console legacy)
+    console.log("%c⚠️ NULL DIRECTIVE TERMINAL ⚠️\n>> ENTER AGENT CODES FROM PHYSICAL CARDS <<", "color: #0ef; font-size: 14px; font-family: monospace");
+    
+    // initial message
+    showMessage("// AWAITING 5 AGENT CREDENTIALS //", false);
+  })();
+</script>
+</body>
+</html>
